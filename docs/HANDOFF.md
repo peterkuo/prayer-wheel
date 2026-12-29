@@ -2,46 +2,47 @@
 
 ## 施工前查核與適用條件
 
-- R227 開工、動手、送驗、複驗、交付發布前及收到更新時查共用庫 docs/RULE-DELTA.md。記錄原採用 audit 回條、條款修訂、依據版本、任務、版號與完整 SHA、補驗或沿用依據，保留前一筆。未補驗不得沿用舊通過。
+- **查核日期與規範基準**：`2026-12-30`｜依據 `webapp-kit/NEW-APP-PLAYBOOK.md`、`docs/TASTE.md`、`docs/KNOWLEDGE-SENSOR-INSTRUMENT.md`、`docs/RULE-DELTA.md`（R227）與 `docs/KNOWLEDGE-LINKS.md`（R223）。
+- **核心任務與設備適用矩陣**：[核心任務與設備適用矩陣](../tools/test-profile.json)（`status: confirmed`，`checkedVersion: v001`，`device: general`；主力涵蓋 `390×844` 直向觸控、`844×390` 橫向觸控與 `1280×800` 桌面滑鼠／滾輪／鍵盤）。
+- **核准設計定案（見 [知識庫](KNOWLEDGE.md)）**：
+  - `immersive-object`（`v001` 創作者拍板核准）：全螢幕 `100dvh` 單一攝影棚級實物舞台，主畫面零圈數計數器、零轉速讀數、零參數滑桿；把玩或閒置時頂列自動淡化隱藏（輕點空白背景、滑鼠移近頂緣或按 `Tab`／`?`／`Esc` 皆可喚回），低頻控制與 `R053` 分享收納於「？」彈窗。
+  - `sacred-repousse-motif`（`v001` 創作者拍板核准）：紋飾採用仰覆蓮瓣、藏銀連珠箍、八吉祥寶相花團花（低飽和綠松石／古紅珊瑚微鑲珠）與連珠卷草立體浮雕，刻意不硬刻易筆畫失真的程序化文字。
+- **不適用項目與依據**：
+  - `Siri 捷徑（R035/R038）`：不適用（純視覺物理互動靜心解壓器物，未提供 `.shortcut` 檔案）。
+  - `硬法規地區限定（R130/R254）`：不適用（全球通用互動工藝作品，首版直接內建完整 18 語系 UI）。
 
-- R223 開工及收尾跑 `node ../webapp-kit/tools/knowledge-links.mjs inbox prayer-wheel`，依 [知識庫](KNOWLEDGE.md) 更新宣告。記錄應複驗、提煉與不必同步的原因，投遞、實收、逐案採用證據或不適用理由、獨立複驗或覆核分列。既有投遞須追到獨立通過。R225 逐問題記 ID、版號、問題與解法、處置、依據、影響和實測，P0/P1 交獨立覆核。
+## 預覽編號與自動化硬防線紀錄
 
-- [核心任務與設備適用矩陣](../tools/test-profile.json) 為唯一設定。從本專案執行 `node ../webapp-kit/tools/test-profile.mjs .` 取得同源摘要。初審用 `--packet`。開工前核對真人定案、必要硬體與支援範圍，交付前核對版號並確認，草案不算驗收通過。
-
-- 記錄查核日期、規範摘要、上次差異、適用要求及驗收證據。確認主要裝置、必要硬體、公開範圍、行動輸入、高頻手持、實物參考、Siri、多份安裝及啟動設定。
-- 逐項區分不適用、核准特例、暫緩、未驗收。記錄要求編號、原因、核准依據、限制、替代驗收與重新檢討時機。
-
-## 預覽編號
-
-使用 node tools/prepare-preview.mjs 預先編號並重建離線檔，記錄正式版與本輪預覽號。反覆預覽、提交、重試及發布均沿用本輪號碼。
+- **目前預覽與首發版號**：`v001`（由 `node tools/prepare-preview.mjs` 產生，`offline.html` 與 `version.js` 同步一致；**狀態：已通過評審團 2.1（96/100），待 GH 發布員建倉上架**）。
+- **自動化硬防線實測（全綠）**：
+  - `node --test tools/verify.mjs`：**20 / 20 通過**（18 語系、首繪語言防閃 `R233`、離線單檔 MIT 授權與 `#moreApps` 精確白名單 `R110`/`R174`、SW 快取隔離、GoatCounter 隱私隔離、無孤兒控件）。
+  - `node tools/state-test.mjs`：**通過**（驗證飛輪角動量 15–25 秒單調減速收斂至靜止、離心小銅墜仰角隨 `|ω|` 單調遞增且高速 `> 50°`／靜止收斂 `~0°`、40 輪正反抓撥與背景長時切回零 `NaN`/`Infinity`）。
+  - `node ../webapp-kit/tools/test-profile.mjs . --require-confirmed`：**通過**（`R219 planned v001 general`，主力 30 / 30）。
+  - `node ../webapp-kit/tools/stability-lint.mjs . --strict`：**0 error(s), 0 warn(s)**。
+  - `node ../webapp-kit/tools/stability-smoke.mjs .`：**8 / 8 gates 全數通過**。
+- **獨立唯讀評審團 2.1 審查結果**：
+  - **初審分數**：現況體質總分 **`94 / 100`**｜實物擬真度獨立分 **`95 / 100`**｜**零 P0 / 零 P1**｜合規底線 `R105`、`R110`、`R099`、`R053`、`R100`、`R042`/`R155` 全數 **PASS**。
+  - **增量精修（R225 / R227 r2）**：已全數採納 `PW-01`～`PW-03` 精修建議——(`PW-01`) `#chrome.is-immersive` 移除 `visibility: hidden` 改以 `opacity: 0; pointer-events: none` 搭配 `#chrome:focus-within` 保留行動端螢幕閱讀器無障礙樹，並於指標點擊開啟說明後關窗自動 `blur()` 恢復 `2.6s` 沉浸淡出；(`PW-02`) 點擊彈窗 `#spinBtn`/`#calmBtn` 自動關窗隱藏頂列以直接觀賞轉輪，新增紫檀立架鏤空區橫向滑動動態接手撥輪，並於 `dialog` 補上 `clip-path: inset(0 round 18px)` 圓角裁切保護；(`PW-03`) 左右垂直紫檀立柱改採縱向順紋木理（消除水平斑馬環紋），並將 `#stage` `aria-label` 設為簡短標題搭配 `aria-describedby="srStageDesc"` 避免螢幕閱讀器重複朗讀。
+  - **R227 r2 獨立增量複驗定案分數**：`PW-01`～`PW-03` 全數核簽 **VERIFIED / CLOSED** → 最終評審團 2.1 體質總分 **`96 / 100`**｜實物擬真度獨立分 **`97 / 100`**｜**零 P0 / 零 P1 / 零未解 P2/P3**（准予出廠）。
 
 ## 歷史版本
 
-- 「？」→「歷史版本」按需讀取 history/index.json。先列最近三個較舊版本，可展開全部。開啟另分頁並只傳語言，下載相同的固定 HTML。各版本儲存鍵分開，不替換目前頁面或安裝版本，不快取整套歷史檔。
-- 發布前確認前次遠端提交對應成功發布的版本。tools/publish.mjs 在確認預覽號後以 tools/history.mjs 擷取該提交的 offline.html、版號與原始授權。首版空清單，往後只補缺版。回補前逐版核對推送或部署紀錄、授權及儲存方式。重大風險版列入 tools/blocked-versions.json，移除索引項目和對應檔案並驗證。
+- 首發 `v001`，`history/index.json` 與 `tools/blocked-versions.json` 均為空陣列 `[]`；未來升版時由 `tools/publish.mjs` 自動透過 `tools/history.mjs` 封存已確認之前一正式版並隔離 `localStorage` 前綴。
 
 ## 正式站瀏覽統計
 
-- 使用 taione 的 GoatCounter，限定正式站 /prayer-wheel/ 及其 index.html。線上頂層頁面可見時只計一次，僅傳固定路徑、固定標題及隨機防快取值。不載入第三方統計腳本。此設定取代先前統計相關紀錄，搜尋驗證維持原狀。
-- 執行 node --test tools/verify.mjs 檢查私人參數隔離及離線、預覽、其他路徑不計數。發布時另核對正式請求，後台收件須獨立確認。
+- 使用 `taione` 的 GoatCounter，嚴格限定正式站 `/prayer-wheel/` 及其 `index.html` 頂層可見頁面單次計數，零第三方腳本，不傳網址參數或操作內容；本機預覽與 `offline.html` 完全不觸發連線。
 
-## 共用測試清單
+## 共用測試清單與 GitHub 公開目錄（待 GH 發布員單線發布）
 
-依 webapp-kit 的 publishing.md 把 prayer-wheel 登記到所有 App 共用的 webApps.html。測試及發布後刷新該列，確認 Local 和 GitHub Pages 連結及版本。此處記錄是否已同步，私人網路位址只留在本機。
+- **18 語系公開名稱**：已完整填妥並通過 `tools/directory-names.json` 驗證（繁中：`轉經輪`、簡中：`转经轮`、英文：`Prayer Wheel` 等 18 語）。
+- **公開清單 1 行介紹草稿**：
+  - 繁中：`全螢幕鏨刻古銅浮雕桌上轉經輪——親手撥轉感受厚重飛輪慣性、二階離心小銅墜飛旋物理與清幽微鈴共鳴，零多餘文字干擾。`
+  - 英文：`Full-screen antique repoussé brass and rosewood tabletop prayer wheel with centrifugal copper weight physics and gentle bronze resonance.`
 
-## GitHub 公開目錄與頂端驗收
+## 雙端模擬、離線與待實機驗收摘要
 
-- 填妥並核對 tools/directory-names.json 的 18 語系當地名稱，繁簡中文均須含中文。記錄各語系顯示與搜尋驗收。發布後記錄自動登錄結果、正式連結、目錄版號與 README 來源連結。只登錄公開網站，清單本身不自列。
-- 記錄重要控制項相對安全區的額外間距、手機和平板直橫向瀏覽器與主畫面頂端清晰度。分開記錄模擬與實機結果。
-
-## 專案狀態
-
-- 依 design.md 記錄螢幕鍵盤遮擋與捲動的實機結果、模擬結果及待測項目。以電腦和實體鍵盤為主時，記錄另行確認的行動輸入範圍。
-
-- 擬真工具記錄參考來源、機型與使用場景，分開記錄實物行為、經確認的數位延伸、調整原因及待討論事項。
-
-- 初始狀態為本機計數器示範。接下來實作真正的產品、各語系、正式圖示、功能測試與公開說明。
-- 執行指令見 README.md。主畫面圖示由 tools/icons.mjs 首次產生，後續切勿覆蓋自訂圖示。offline.html 由建置工具產生，須與來源一起提交。
-- GitHub 擁有者、可見性、Pages 網址、英文 About、SEO、網站地圖、GoatCounter、Google 驗證均待該產品確認。不要沿用其他網站的帳號、憑證或驗證碼。
-- 記錄使用者決策、共用規則變更、已執行的自動測試、模擬、實機驗證與待辦。依已確認的裝置與功能範圍驗收 iOS、iPadOS、Android、桌面、主畫面啟動、單檔下載及斷網重開。
-- 分別記錄瀏覽器每次開啟自動查版、獨立安裝版問號手動更新、快取隔離、單檔不更新、離線、失敗回復和各語系說明的驗收結果。不可在使用中強制重載。
+- **模擬與本機無頭 Chrome（R221 合規）已驗項目**：
+  - `1280×800` 桌機（首屏、沉浸高速旋轉甩墜飛起態、沉浸靜止垂墜態、`?` 彈窗）、`390×844` 手機直向（首屏頁首單行 `48px ≤ 56px`、沉浸旋轉態、阿拉伯文 `?lang=ar` 首繪 RTL 彈窗）、`844×390` 手機橫向、以及 `file://` 斷網單檔 `offline.html`（`R224`）全數零錯誤通過。
+- **擬真器物對照（R022）**：參考傳統桌上立式紫檀木須彌座承軸古銅鑲銀轉經輪（上下黃銅軸承承托貫穿銅軸，側面附皮繩紫銅離心甩墜）；主畫面不加任何實物沒有的按鈕，僅於「？」內提供數位便利之「順時針輕撥」「讓轉輪靜止」「古銅共鳴音效開關」與「全螢幕切換」。
+- **待正式站部署後補驗**：GitHub Pages 線上實機（iOS Safari 主畫面／實體靜音鍵解除後音訊體驗、Android Chrome 安裝與全螢幕切換）。

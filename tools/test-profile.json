@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "status": "draft",
+  "status": "confirmed",
   "device": "general",
   "checkedVersion": "v001",
   "sources": [
@@ -9,17 +9,27 @@
       "kind": "approved",
       "source": "webapp-kit/design.md",
       "section": "適用範圍與裝置優先順序",
-      "scope": "一般全裝置工具的共同起點",
-      "reason": "依實際用途確認輸入與支援範圍",
+      "scope": "支援手機、平板直橫向觸控與桌面滑鼠／滾輪／鍵盤操作",
+      "reason": "全螢幕桌上轉經輪實物需於雙端直橫向維持端莊器物比例、甩墜飛旋邊距與好撥熱區",
       "version": "R219 r3"
+    },
+    {
+      "id": "immersive-object",
+      "kind": "approved",
+      "source": "docs/KNOWLEDGE.md",
+      "section": "真人定案摘要與代號",
+      "scope": "全螢幕單一實物舞台、零讀數計數器、把玩時自動淡化頂列、設定全收進問號彈窗",
+      "reason": "保護古銅實物沉浸感與主畫面零分心字眼，並保留點擊空白處與鍵盤喚回頂列的可達性",
+      "version": "v001"
     }
   ],
   "tasks": [
     {
-      "id": "main",
-      "name": "完成一次主要操作",
+      "id": "spin-wheel",
+      "name": "直接橫向撥轉古銅轉經輪、連續加撥驅動離心小銅墜甩起飛旋與按住停穩",
       "sources": [
-        "devices"
+        "devices",
+        "immersive-object"
       ],
       "environments": [
         {
@@ -34,12 +44,12 @@
           "css": {
             "min": [360, 740],
             "sample": [390, 844],
-            "max": [1024, 1366]
+            "max": [430, 932]
           },
-          "dpr": [1],
-          "minimum": "可觸控並讀到結果",
-          "fallback": "保留可讀內容及可用操作",
-          "reason": "行動直向操作"
+          "dpr": [1, 2],
+          "minimum": "單指橫向滑動可滑順撥轉輪筒、高速時小銅墜自然外甩且不碰框裁切，按住可停穩",
+          "fallback": "WebGL 不可用時自動降級至 Canvas 2D 擬真繪製並維持相同飛輪與離心物理",
+          "reason": "手機單手直向撥輪把玩主力情境"
         },
         {
           "id": "landscape",
@@ -55,10 +65,10 @@
             "sample": [844, 390],
             "max": [1366, 1024]
           },
-          "dpr": [1],
-          "minimum": "可觸控並讀到結果",
-          "fallback": "保留可讀內容及可用操作",
-          "reason": "旋轉後仍可完成操作"
+          "dpr": [1, 2],
+          "minimum": "橫向旋轉後紫檀木立架、寶頂與甩墜迴轉半徑完整適配且觸控撥轉正常",
+          "fallback": "WebGL 不可用時自動降級至 Canvas 2D 擬真繪製",
+          "reason": "手機與平板橫放桌面擺飾情境"
         },
         {
           "id": "desktop",
@@ -75,10 +85,59 @@
             "sample": [1280, 800],
             "max": [1920, 1080]
           },
-          "dpr": [1],
-          "minimum": "可用滑鼠或鍵盤操作",
-          "fallback": "保留可讀內容及可用操作",
-          "reason": "桌面與分割視窗"
+          "dpr": [1, 2],
+          "minimum": "滑鼠拖曳、滾輪／觸控板橫滑或鍵盤空白鍵／1–3／R／M 皆可完整操作撥轉、靜止與音效",
+          "fallback": "WebGL 不可用時自動降級至 Canvas 2D 擬真繪製",
+          "reason": "桌面瀏覽器與分割視窗主力情境"
+        }
+      ]
+    },
+    {
+      "id": "chrome-settings",
+      "name": "喚回沉浸頂列並操作問號彈窗內的順時針輕撥、靜止、古銅音效、18 語系、分享與離線下載",
+      "sources": [
+        "devices",
+        "immersive-object"
+      ],
+      "environments": [
+        {
+          "id": "phone",
+          "level": "primary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [],
+          "orientation": "portrait",
+          "css": {
+            "min": [360, 740],
+            "sample": [390, 844],
+            "max": [430, 932]
+          },
+          "dpr": [1, 2],
+          "minimum": "輕點空白背景可喚回或隱藏頂列，所有按鈕熱區 ≥ 44px 無遮擋",
+          "fallback": "不支援原生全螢幕 API 時自動隱藏全螢幕按鈕並維持 100dvh 滿版",
+          "reason": "行動端頂列喚醒與設定可達性驗收（R243/R244）"
+        },
+        {
+          "id": "desktop",
+          "level": "primary",
+          "mobile": false,
+          "inputs": [
+            "mouse",
+            "keyboard"
+          ],
+          "hardware": [],
+          "orientation": "any",
+          "css": {
+            "min": [640, 480],
+            "sample": [1280, 800],
+            "max": [1920, 1080]
+          },
+          "dpr": [1, 2],
+          "minimum": "滑鼠移近頂緣、點擊空白處或按 Tab／?／Esc 均可喚回頂列並操作設定",
+          "fallback": "剪貼簿受限時分享提供文字複製備援並顯示 Toast",
+          "reason": "桌面端鍵鼠無障礙喚醒與設定驗收"
         }
       ]
     }
