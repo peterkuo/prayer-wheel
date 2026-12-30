@@ -57,6 +57,7 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./real-backdrop.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -132,16 +133,16 @@
         </span>
       </button>
     </div>
-    <section class="guide-box">
-      <h3 data-text="guideTitle">How to interact</h3>
-      <p data-text="guideBody">Swipe across the repoussé brass drum to set it turning; flick repeatedly to build flywheel momentum and watch the copper weight swing outward by centrifugal force. Hold the drum to stop it gently, or tap empty space to show or hide the top bar.</p>
-      <p class="guide-note" data-text="audioHint">On phones and tablets, turn off Silent mode to hear the warm spindle hum and gentle per-turn chime. Keys: Space or 1–3 spin clockwise, R rests, M toggles sound.</p>
-    </section>
     <div class="lang-row">
       <label for="language" data-text="language">Language</label>
       <select id="language" aria-label="Language"></select>
     </div>
     <button id="share" type="button" data-text="share">Share</button>
+    <section class="guide-box">
+      <h3 data-text="guideTitle">How to interact</h3>
+      <p data-text="guideBody">Swipe across the repoussé brass drum to set it turning; flick repeatedly to build flywheel momentum and watch the copper weight swing outward by centrifugal force. Hold the drum to stop it gently, or tap empty space to show or hide the top bar. You can also import a real photo as the backdrop in Help (or drag and paste an image), then adjust framing and depth blur and lock it onto your desk.</p>
+      <p class="guide-note" data-text="audioHint">On phones and tablets, turn off Silent mode to hear the warm spindle hum and gentle per-turn chime. Keys: Space or 1–3 spin clockwise, R rests, M toggles sound.</p>
+    </section>
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>

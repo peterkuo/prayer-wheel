@@ -3,27 +3,29 @@
 ## 施工前查核與適用條件
 
 - **查核日期與規範基準**：`2026-12-30`｜依據 `webapp-kit/NEW-APP-PLAYBOOK.md`、`docs/TASTE.md`、`docs/KNOWLEDGE-SENSOR-INSTRUMENT.md`、`docs/RULE-DELTA.md`（R227）與 `docs/KNOWLEDGE-LINKS.md`（R223）。
-- **核心任務與設備適用矩陣**：[核心任務與設備適用矩陣](../tools/test-profile.json)（`status: confirmed`，`checkedVersion: v001`，`device: general`；主力涵蓋 `390×844` 直向觸控、`844×390` 橫向觸控與 `1280×800` 桌面滑鼠／滾輪／鍵盤）。
+- **核心任務與設備適用矩陣**：[核心任務與設備適用矩陣](../tools/test-profile.json)（`status: confirmed`，`checkedVersion: v002`，`device: general`；主力涵蓋 `390×844` 直向觸控、`844×390` 橫向觸控與 `1280×800` 桌面滑鼠／滾輪／鍵盤）。
 - **核准設計定案（見 [知識庫](KNOWLEDGE.md)）**：
   - `immersive-object`（`v001` 創作者拍板核准）：全螢幕 `100dvh` 單一攝影棚級實物舞台，主畫面零圈數計數器、零轉速讀數、零參數滑桿；把玩或閒置時頂列自動淡化隱藏（輕點空白背景、滑鼠移近頂緣或按 `Tab`／`?`／`Esc` 皆可喚回），低頻控制與 `R053` 分享收納於「？」彈窗。
   - `sacred-repousse-motif`（`v001` 創作者拍板核准）：紋飾採用仰覆蓮瓣、藏銀連珠箍、八吉祥寶相花團花（低飽和綠松石／古紅珊瑚微鑲珠）與連珠卷草立體浮雕，刻意不硬刻易筆畫失真的程序化文字。
+  - `real-backdrop-framing`（`v002` 創作者拍板核准）：於「？」選單內建實景背景照片匯入（亦支援拖放與貼上圖片，本機 IndexedDB 儲存零外傳）、手工浮雕古黃銅與紫銅甩墜實景環境映照、紫檀木須彌座透明承影桌面與「調整構圖」借位縮放鎖定機制，並同步更新全 18 語系說明。
 - **不適用項目與依據**：
   - `Siri 捷徑（R035/R038）`：不適用（純視覺物理互動靜心解壓器物，未提供 `.shortcut` 檔案）。
   - `硬法規地區限定（R130/R254）`：不適用（全球通用互動工藝作品，首版直接內建完整 18 語系 UI）。
 
 ## 預覽編號與自動化硬防線紀錄
 
-- **目前預覽與首發版號**：`v001`（由 `node tools/prepare-preview.mjs` 產生，`offline.html` 與 `version.js` 同步一致；**狀態：已通過評審團 2.1（96/100），待 GH 發布員建倉上架**）。
+- **目前預覽版號**：`v002`（由 `node tools/prepare-preview.mjs` 產生，`offline.html` 與 `version.js` 同步一致；接入共用已核准母版 `real-backdrop.js` `R230` 升級實景背景光學映照與構圖鎖定）。
 - **自動化硬防線實測（全綠）**：
-  - `node --test tools/verify.mjs`：**20 / 20 通過**（18 語系、首繪語言防閃 `R233`、離線單檔 MIT 授權與 `#moreApps` 精確白名單 `R110`/`R174`、SW 快取隔離、GoatCounter 隱私隔離、無孤兒控件）。
+  - `node --test tools/verify.mjs`：**20 / 20 通過**（18 語系、首繪語言防閃 `R233`、離線單檔 MIT 授權與 `#moreApps` 精確白名單 `R110`/`R174`、SW 快取含 `real-backdrop.js` 隔離、GoatCounter 隱私隔離、無孤兒控件）。
   - `node tools/state-test.mjs`：**通過**（驗證飛輪角動量 15–25 秒單調減速收斂至靜止、離心小銅墜仰角隨 `|ω|` 單調遞增且高速 `> 50°`／靜止收斂 `~0°`、40 輪正反抓撥與背景長時切回零 `NaN`/`Infinity`）。
-  - `node ../webapp-kit/tools/test-profile.mjs . --require-confirmed`：**通過**（`R219 planned v001 general`，主力 30 / 30）。
+  - `node ../webapp-kit/tools/test-profile.mjs . --require-confirmed`：**通過**（`R219 planned v002 general`）。
   - `node ../webapp-kit/tools/stability-lint.mjs . --strict`：**0 error(s), 0 warn(s)**。
   - `node ../webapp-kit/tools/stability-smoke.mjs .`：**8 / 8 gates 全數通過**。
 - **獨立唯讀評審團 2.1 審查結果**：
   - **初審分數**：現況體質總分 **`94 / 100`**｜實物擬真度獨立分 **`95 / 100`**｜**零 P0 / 零 P1**｜合規底線 `R105`、`R110`、`R099`、`R053`、`R100`、`R042`/`R155` 全數 **PASS**。
   - **增量精修（R225 / R227 r2）**：已全數採納 `PW-01`～`PW-03` 精修建議——(`PW-01`) `#chrome.is-immersive` 移除 `visibility: hidden` 改以 `opacity: 0; pointer-events: none` 搭配 `#chrome:focus-within` 保留行動端螢幕閱讀器無障礙樹，並於指標點擊開啟說明後關窗自動 `blur()` 恢復 `2.6s` 沉浸淡出；(`PW-02`) 點擊彈窗 `#spinBtn`/`#calmBtn` 自動關窗隱藏頂列以直接觀賞轉輪，新增紫檀立架鏤空區橫向滑動動態接手撥輪，並於 `dialog` 補上 `clip-path: inset(0 round 18px)` 圓角裁切保護；(`PW-03`) 左右垂直紫檀立柱改採縱向順紋木理（消除水平斑馬環紋），並將 `#stage` `aria-label` 設為簡短標題搭配 `aria-describedby="srStageDesc"` 避免螢幕閱讀器重複朗讀。
-  - **R227 r2 獨立增量複驗定案分數**：`PW-01`～`PW-03` 全數核簽 **VERIFIED / CLOSED** → 最終評審團 2.1 體質總分 **`96 / 100`**｜實物擬真度獨立分 **`97 / 100`**｜**零 P0 / 零 P1 / 零未解 P2/P3**（准予出廠）。
+  - **R227 r2 獨立增量複驗定案分數（`v001`）**：`PW-01`～`PW-03` 全數核簽 **VERIFIED / CLOSED** → 最終評審團 2.1 體質總分 **`96 / 100`**｜實物擬真度獨立分 **`97 / 100`**｜**零 P0 / 零 P1 / 零未解 P2/P3**（准予出廠）。
+  - **`v002` 實景背景光學映照融合評審團 2.1 終審（R230）**：現況體質總分 **`96 / 100`**｜實景光學融合獨立分 **`97 / 100`**｜**零 P0 / 零 P1 / 零 P2**（准予直接出廠，並順手採納 `PW-V2-01` `backdrop.isActive()` 縮放倍率保護）。
 
 ## 歷史版本
 

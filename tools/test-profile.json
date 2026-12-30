@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "status": "confirmed",
   "device": "general",
-  "checkedVersion": "v001",
+  "checkedVersion": "v002",
   "sources": [
     {
       "id": "devices",
@@ -21,6 +21,15 @@
       "scope": "全螢幕單一實物舞台、零讀數計數器、把玩時自動淡化頂列、設定全收進問號彈窗",
       "reason": "保護古銅實物沉浸感與主畫面零分心字眼，並保留點擊空白處與鍵盤喚回頂列的可達性",
       "version": "v001"
+    },
+    {
+      "id": "real-backdrop-framing",
+      "kind": "approved",
+      "source": "docs/KNOWLEDGE.md",
+      "section": "真人定案摘要與代號",
+      "scope": "問號選單匯入或拖放／貼上實景背景照片、古銅環境映照與承影桌面融合及借位構圖鎖定",
+      "reason": "讓轉經輪真實融入使用者桌面環境，鎖定後手勢完全回到撥轉輪筒零誤觸",
+      "version": "v002"
     }
   ],
   "tasks": [
@@ -94,10 +103,11 @@
     },
     {
       "id": "chrome-settings",
-      "name": "喚回沉浸頂列並操作問號彈窗內的順時針輕撥、靜止、古銅音效、18 語系、分享與離線下載",
+      "name": "喚回沉浸頂列並操作問號彈窗內的實景背景匯入與構圖鎖定、順時針輕撥、靜止、古銅音效、18 語系、分享與離線下載",
       "sources": [
         "devices",
-        "immersive-object"
+        "immersive-object",
+        "real-backdrop-framing"
       ],
       "environments": [
         {

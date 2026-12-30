@@ -50,7 +50,7 @@ const messages = {
     "fullscreenEnter": "Full screen",
     "fullscreenExit": "Exit full screen",
     "guideTitle": "How to interact",
-    "guideBody": "Swipe across the repoussé brass drum to set it turning; flick repeatedly to build flywheel momentum and watch the copper weight swing outward by centrifugal force. Hold the drum to stop it gently, or tap empty space to show or hide the top bar.",
+    "guideBody": "Swipe across the repoussé brass drum to set it turning; flick repeatedly to build flywheel momentum and watch the copper weight swing outward by centrifugal force. Hold the drum to stop it gently, or tap empty space to show or hide the top bar. You can also import a real photo as the backdrop in Help (or drag and paste an image), then adjust framing and depth blur and lock it onto your desk.",
     "audioHint": "On phones and tablets, turn off Silent mode to hear the warm spindle hum and gentle per-turn chime. Keys: Space or 1–3 spin clockwise, R rests, M toggles sound.",
     "shareText": "Prayer Wheel — spin an antique repoussé brass tabletop wheel with real centrifugal copper weight physics and gentle bronze resonance."
   },
@@ -103,7 +103,7 @@ const messages = {
     "fullscreenEnter": "全螢幕沉浸",
     "fullscreenExit": "退出全螢幕",
     "guideTitle": "把玩方式",
-    "guideBody": "直接在鏨刻古銅輪筒上橫向滑動撥轉，連續加撥可累積厚重飛輪慣性，觀察側面小銅墜隨離心力水平甩起飛旋；伸手按住輪筒即可緩緩停穩。輕點空白背景可隨時喚回或隱藏頂列。",
+    "guideBody": "直接在鏨刻古銅輪筒上橫向滑動撥轉，連續加撥可累積厚重飛輪慣性，觀察側面小銅墜隨離心力水平甩起飛旋；伸手按住輪筒即可緩緩停穩。輕點空白背景可隨時喚回或隱藏頂列；亦可在「？」選單匯入實景照片當背景（支援拖放或貼上圖片），透過「調整構圖」對齊桌面位置與景深柔焦後鎖定。",
     "audioHint": "手機與平板請關閉實體靜音鍵以聽見溫潤銅軸共鳴與每圈微鈴泛音。鍵盤：空白鍵或 1–3 順時針撥轉、R 靜止、M 切換靜音。",
     "shareText": "轉經輪 — 親手撥轉鏨刻古銅浮雕桌上轉輪，感受離心甩墜物理與清幽微鈴共鳴。"
   },
@@ -156,7 +156,7 @@ const messages = {
     "fullscreenEnter": "全屏沉浸",
     "fullscreenExit": "退出全屏",
     "guideTitle": "把玩方式",
-    "guideBody": "直接在錾刻古铜轮筒上横向滑动拨转，连续加拨可累积厚重飞轮惯性，观察侧面小铜坠随离心力水平甩起飞旋；伸手按住轮筒即可缓缓停稳。轻点空白处可随时唤回或隐藏顶栏。",
+    "guideBody": "直接在錾刻古铜轮筒上横向滑动拨转，连续加拨可累积厚重飞轮惯性，观察侧面小铜坠随离心力水平甩起飞旋；伸手按住轮筒即可缓缓停稳。轻点空白处可随时唤回或隐藏顶栏；也可在“？”菜单导入实景照片作为背景（支持拖放或粘贴图片），通过“调整构图”对齐桌面位置与景深柔焦后锁定。",
     "audioHint": "手机与平板请关闭实体静音键以听见温润铜轴共鸣与每圈微铃泛音。键盘：空格键或 1–3 顺时针拨转、R 静止、M 切换静音。",
     "shareText": "转经轮 — 亲手拨转錾刻古铜浮雕桌上转轮，感受离心甩坠物理与清幽微铃共鸣。"
   },
@@ -209,7 +209,7 @@ const messages = {
     "fullscreenEnter": "全画面表示",
     "fullscreenExit": "全画面を終了",
     "guideTitle": "触れ方",
-    "guideBody": "浮彫の真鍮円筒を横に払うと滑らかに回転し、重ねて弾くと遠心力で側面の銅錘が水平へ振り上がります。円筒を押さえると静かに止まり、余白をタップすると上部バーの表示・非表示を切り替えられます。",
+    "guideBody": "浮彫の真鍮円筒を横に払うと滑らかに回転し、重ねて弾くと遠心力で側面の銅錘が水平へ振り上がります。円筒を押さえると静かに止まり、余白をタップすると上部バーの表示・非表示を切り替えられます。「？」メニューから実景写真を背景に読み込むこともでき（ドラッグ＆ドロップや貼り付けにも対応）、「構図を調整」で机の位置と背景ぼかしを合わせて固定できます。",
     "audioHint": "スマートフォンではマナーモードを解除すると軸の響きと一回転ごとの微かな鈴音が聴こえます。キー操作：Space / 1〜3 で回転、R で静止、M で消音。",
     "shareText": "マニ車 — 浮彫の古銅円筒を指先で回し、遠心錘と澄んだ鈴の余韻を味わう卓上オブジェクト。"
   },
@@ -262,7 +262,7 @@ const messages = {
     "fullscreenEnter": "전체 화면",
     "fullscreenExit": "전체 화면 종료",
     "guideTitle": "조작 방법",
-    "guideBody": "부조 황동 원통을 옆으로 쓸어 회전시키고 여러 번 튕겨 관성을 더하면 측면의 구리 추가 원심력으로 수평으로 펼쳐집니다. 원통을 누르면 부드럽게 멈추며, 빈 공간을 탭하면 상단 바를 표시하거나 숨깁니다.",
+    "guideBody": "부조 황동 원통을 옆으로 쓸어 회전시키고 여러 번 튕겨 관성을 더하면 측면의 구리 추가 원심력으로 수평으로 펼쳐집니다. 원통을 누르면 부드럽게 멈추며, 빈 공간을 탭하면 상단 바를 표시하거나 숨깁니다. 도움말(?)에서 실제 사진을 배경으로 불러오고(드래그 앤 드롭·붙여넣기 지원) ‘구도 조정’으로 책상 위치와 배경 흐림을 맞춘 뒤 고정할 수도 있습니다.",
     "audioHint": "휴대폰과 태블릿에서는 무음 모드를 해제해야 은은한 축 공명과 회전 종소리가 들립니다. 키보드: Space / 1–3 회전, R 정지, M 음소거.",
     "shareText": "마니차 — 정교한 고동 부조 원통을 돌려 원심력 구리 추와 은은한 종소리를 느껴보세요."
   },
@@ -315,7 +315,7 @@ const messages = {
     "fullscreenEnter": "Pantalla completa",
     "fullscreenExit": "Salir de pantalla completa",
     "guideTitle": "Cómo interactuar",
-    "guideBody": "Desliza el dedo sobre el cilindro de latón repujado para hacerlo girar; impulsa varias veces para observar cómo la fuerza centrífuga eleva la pesa de cobre. Mantén pulsado el tambor para frenarlo o toca el fondo vacío para mostrar u ocultar la barra superior.",
+    "guideBody": "Desliza el dedo sobre el cilindro de latón repujado para hacerlo girar; impulsa varias veces para observar cómo la fuerza centrífuga eleva la pesa de cobre. Mantén pulsado el tambor para frenarlo o toca el fondo vacío para mostrar u ocultar la barra superior. En Ayuda (?) también puedes importar una foto real como fondo (o arrastrar y pegar una imagen) y ajustar el encuadre y el desenfoque antes de bloquearlo sobre tu mesa.",
     "audioHint": "En móviles y tabletas, desactiva el modo silencio para oír el eje y la campanilla por vuelta. Teclas: Espacio o 1–3 girar, R detener, M sonido.",
     "shareText": "Rueda de plegaria — gira un cilindro de latón repujado con pesa centrífuga de cobre y suave resonancia de bronce."
   },
@@ -368,7 +368,7 @@ const messages = {
     "fullscreenEnter": "Tela cheia",
     "fullscreenExit": "Sair da tela cheia",
     "guideTitle": "Como interagir",
-    "guideBody": "Deslize sobre o tambor de latão em relevo para girá-lo; impulsione repetidamente para sentir a inércia e ver o peso de cobre abrir pela força centrífuga. Segure o cilindro para parar suavemente ou toque no fundo vazio para mostrar ou ocultar a barra superior.",
+    "guideBody": "Deslize sobre o tambor de latão em relevo para girá-lo; impulsione repetidamente para sentir a inércia e ver o peso de cobre abrir pela força centrífuga. Segure o cilindro para parar suavemente ou toque no fundo vazio para mostrar ou ocultar a barra superior. Em Ajuda (?), você também pode importar uma foto real como fundo (ou arrastar e colar uma imagem) e ajustar o enquadramento e o desfoque para alinhar à mesa.",
     "audioHint": "No celular ou tablet, desative o modo silencioso para ouvir a ressonância e o sino sutil a cada volta. Teclas: Espaço ou 1–3 girar, R parar, M som.",
     "shareText": "Roda de oração — gire um cilindro de latão antigo em relevo com peso centrífugo de cobre e sino suave."
   },
@@ -421,7 +421,7 @@ const messages = {
     "fullscreenEnter": "Plein écran",
     "fullscreenExit": "Quitter le plein écran",
     "guideTitle": "Comment manipuler",
-    "guideBody": "Effleurez horizontalement le cylindre en laiton ciselé pour le lancer ; relancez-le pour accumuler l’inertie et voir la masselotte en cuivre s’écarter sous la force centrifuge. Posez le doigt sur le tambour pour l’arrêter, ou touchez le fond pour afficher ou masquer la barre supérieure.",
+    "guideBody": "Effleurez horizontalement le cylindre en laiton ciselé pour le lancer ; relancez-le pour accumuler l’inertie et voir la masselotte en cuivre s’écarter sous la force centrifuge. Posez le doigt sur le tambour pour l’arrêter, ou touchez le fond pour afficher ou masquer la barre supérieure. Dans l’Aide (?), vous pouvez aussi importer une photo réelle en arrière-plan (ou glisser-déposer et coller une image), puis ajuster le cadrage et le flou avant de verrouiller.",
     "audioHint": "Sur mobile, désactivez le mode silencieux pour entendre le murmure de l’axe et le fin tintement à chaque tour. Clavier : Espace ou 1–3 tourner, R repos, M son.",
     "shareText": "Moulin à prières — faites tourner un cylindre en laiton ciselé avec masselotte centrifuge en cuivre et douce résonance de bronze."
   },
@@ -474,7 +474,7 @@ const messages = {
     "fullscreenEnter": "Vollbild",
     "fullscreenExit": "Vollbild beenden",
     "guideTitle": "Bedienung",
-    "guideBody": "Streiche über die ziselierte Messingtrommel, um sie anzustoßen; mehrmaliges Anschieben erhöht den Schwung und lässt das Kupfergewicht durch Fliehkraft ausschwingen. Halte die Trommel zum Abbremsen fest oder tippe ins Leere, um die Kopfleiste ein- oder auszublenden.",
+    "guideBody": "Streiche über die ziselierte Messingtrommel, um sie anzustoßen; mehrmaliges Anschieben erhöht den Schwung und lässt das Kupfergewicht durch Fliehkraft ausschwingen. Halte die Trommel zum Abbremsen fest oder tippe ins Leere, um die Kopfleiste ein- oder auszublenden. Über die Hilfe (?) kannst du zudem ein echtes Foto als Hintergrund importieren (auch per Drag-and-drop oder Einfügen) sowie Bildausschnitt und Unschärfe passend zum Tisch ausrichten und sperren.",
     "audioHint": "Auf Smartphones den Stummmodus ausschalten, um das sanfte Achsensummen und den feinen Glockenton pro Umdrehung zu hören. Tasten: Leertaste / 1–3 drehen, R Ruhe, M Ton.",
     "shareText": "Gebetsmühle — drehe eine ziselierte Altmessing-Trommel mit echtem Fliehkraft-Kupfergewicht und feinem Bronzeklang."
   },
@@ -527,7 +527,7 @@ const messages = {
     "fullscreenEnter": "Schermo intero",
     "fullscreenExit": "Esci da schermo intero",
     "guideTitle": "Come interagire",
-    "guideBody": "Scorri sul cilindro in ottone sbalzato per avviarlo; dai più colpetti per aumentare l’inerzia e vedere il pesetto in rame aprirsi per forza centrifuga. Tieni premuto il tamburo per fermarlo dolcemente o tocca lo sfondo per mostrare o nascondere la barra superiore.",
+    "guideBody": "Scorri sul cilindro in ottone sbalzato per avviarlo; dai più colpetti per aumentare l’inerzia e vedere il pesetto in rame aprirsi per forza centrifuga. Tieni premuto il tamburo per fermarlo dolcemente o tocca lo sfondo per mostrare o nascondere la barra superiore. Nella Guida (?) puoi anche importare una foto reale come sfondo (o trascinare e incollare un’immagine), regolare inquadratura e sfocatura sul tavolo e bloccare la posizione.",
     "audioHint": "Su telefono o tablet disattiva il silenzioso per sentire il perno e il lieve rintocco a ogni giro. Tasti: Spazio o 1–3 ruota, R ferma, M audio.",
     "shareText": "Ruota della preghiera — fai ruotare un cilindro in ottone sbalzato con peso centrifugo in rame e delicata risonanza in bronzo."
   },
@@ -580,7 +580,7 @@ const messages = {
     "fullscreenEnter": "Полный экран",
     "fullscreenExit": "Выйти из полного экрана",
     "guideTitle": "Как взаимодействовать",
-    "guideBody": "Проведите по чеканному латунному цилиндру, чтобы раскрутить его; повторные движения разгоняют тяжёлый маховик, а медный грузик на шнуре поднимается под действием центробежной силы. Удерживайте барабан для мягкой остановки; касание фона скрывает или возвращает верхнюю панель.",
+    "guideBody": "Проведите по чеканному латунному цилиндру, чтобы раскрутить его; повторные движения разгоняют тяжёлый маховик, а медный грузик на шнуре поднимается под действием центробежной силы. Удерживайте барабан для мягкой остановки; касание фона скрывает или возвращает верхнюю панель. В меню «Справка» (?) можно загрузить реальное фото для фона (или перетащить и вставить изображение), настроить кадрирование и размытие под стол и закрепить позицию.",
     "audioHint": "На телефоне отключите беззвучный режим, чтобы слышать гул оси и тонкий звон на каждом обороте. Клавиши: Пробел / 1–3 крутить, R стоп, M звук.",
     "shareText": "Молитвенный барабан — раскрутите чеканный бронзовый цилиндр с живым центробежным грузиком и тихим перезвоном."
   },
@@ -633,7 +633,7 @@ const messages = {
     "fullscreenEnter": "Tam ekran",
     "fullscreenExit": "Tam ekrandan çık",
     "guideTitle": "Nasıl kullanılır",
-    "guideBody": "Kabartmalı pirinç silindiri yatay kaydırarak döndürün; art arda ivme vererek bakır ağırlığın merkezkaç kuvvetiyle yükselişini izleyin. Yumuşakça durdurmak için silindiri basılı tutun; üst çubuğu göstermek veya gizlemek için boş alana dokunun.",
+    "guideBody": "Kabartmalı pirinç silindiri yatay kaydırarak döndürün; art arda ivme vererek bakır ağırlığın merkezkaç kuvvetiyle yükselişini izleyin. Yumuşakça durdurmak için silindiri basılı tutun; üst çubuğu göstermek veya gizlemek için boş alana dokunun. Yardım (?) menüsünden gerçek bir fotoğrafı arka plan olarak içe aktarabilir (veya sürükleyip yapıştırabilir), kadrajı ve alan derinliğini masanıza göre ayarlayıp kilitleyebilirsiniz.",
     "audioHint": "Telefon ve tablette mil uğultusunu ve tur çanını duymak için sessiz modu kapatın. Tuşlar: Boşluk / 1–3 çevir, R durdur, M ses.",
     "shareText": "Dua Çarkı — kabartmalı antik pirinç silindiri çevirin, merkezkaç bakır ağırlığı ve dingin bronz tınısını hissedin."
   },
@@ -686,7 +686,7 @@ const messages = {
     "fullscreenEnter": "ملء الشاشة",
     "fullscreenExit": "إنهاء ملء الشاشة",
     "guideTitle": "طريقة التفاعل",
-    "guideBody": "اسحب على أسطوانة النحاس المنقوشة لتدويرها؛ وكرّر الدفع لزيادة العزم ومشاهدة الثقل النحاسي يندفع أفقيًا بفعل القوة الطاردة المركزية. المس الأسطوانة لإيقافها برفق، أو المس الخلفية الفارغة لإظهار الشريط العلوي أو إخفائه.",
+    "guideBody": "اسحب على أسطوانة النحاس المنقوشة لتدويرها؛ وكرّر الدفع لزيادة العزم ومشاهدة الثقل النحاسي يندفع أفقيًا بفعل القوة الطاردة المركزية. المس الأسطوانة لإيقافها برفق، أو المس الخلفية الفارغة لإظهار الشريط العلوي أو إخفائه. كما يمكنك من قائمة المساعدة (؟) استيراد صورة حقيقية كخلفية (أو سحب صورة ولصقها)، ثم ضبط التأطير وعزل الخلفية لمحاذاتها مع مكتبك وتثبيتها.",
     "audioHint": "على الهاتف أو الجهاز اللوحي، أوقف الوضع الصامت لسماع همس المحور ورنين الجرس مع كل دورة. المفاتيح: المسافة أو 1–3 للتدوير، R للإيقاف، M للصوت.",
     "shareText": "عجلة الصلاة — أدر أسطوانة نحاسية عتيقة بارزة النقش مع ثقل نحاسي طارد مركزي ورنين برونزي هادئ."
   },
@@ -739,7 +739,7 @@ const messages = {
     "fullscreenEnter": "फ़ुल स्क्रीन",
     "fullscreenExit": "फ़ुल स्क्रीन से बाहर",
     "guideTitle": "कैसे चलाएँ",
-    "guideBody": "नक्काशीदार पीतल के बेलन पर उँगली फेरकर उसे घुमाएँ; बार-बार गति देने पर अपकेंद्रीय बल से ताँबे का लटकन हवा में फैल जाता है। धीरे से रोकने के लिए बेलन को थामें, और ऊपर की पट्टी दिखाने या छिपाने के लिए खाली जगह पर टैप करें।",
+    "guideBody": "नक्काशीदार पीतल के बेलन पर उँगली फेरकर उसे घुमाएँ; बार-बार गति देने पर अपकेंद्रीय बल से ताँबे का लटकन हवा में फैल जाता है। धीरे से रोकने के लिए बेलन को थामें, और ऊपर की पट्टी दिखाने या छिपाने के लिए खाली जगह पर टैप करें। सहायता (?) मेन्यू से आप असली फ़ोटो को पृष्ठभूमि में लगा सकते हैं (ड्रैग-ड्रॉप या पेस्ट भी समर्थित है) और फ़्रेमिंग व धुंधलापन मेज़ के अनुसार सेट करके लॉक कर सकते हैं।",
     "audioHint": "फ़ोन पर धुरी की मधुर गूँज और प्रति चक्कर सूक्ष्म घंटी सुनने के लिए साइलेंट मोड बंद करें। कुंजियाँ: Space / 1–3 घुमाएँ, R रोकें, M ध्वनि।",
     "shareText": "प्रार्थना चक्र — उभरी नक्काशी वाले प्राचीन पीतल के चक्र को घुमाएँ और शांत कांस्य गूँज का अनुभव करें।"
   },
@@ -792,7 +792,7 @@ const messages = {
     "fullscreenEnter": "পূর্ণ স্ক্রিন",
     "fullscreenExit": "পূর্ণ স্ক্রিন বন্ধ করুন",
     "guideTitle": "কীভাবে ব্যবহার করবেন",
-    "guideBody": "খোদাই করা পিতলের ড্রামে আঙুল বুলিয়ে ঘোরান; বারবার টান দিলে গতি বাড়ে এবং কেন্দ্রাতিগ বলে পাশের তামার ওজনটি শূন্যে ভেসে ঘোরে। থামাতে ড্রামটি স্পর্শ করে ধরে রাখুন, আর উপরের বার দেখাতে বা লুকাতে ফাঁকা জায়গায় ট্যাপ করুন।",
+    "guideBody": "খোদাই করা পিতলের ড্রামে আঙুল বুলিয়ে ঘোরান; বারবার টান দিলে গতি বাড়ে এবং কেন্দ্রাতিগ বলে পাশের তামার ওজনটি শূন্যে ভেসে ঘোরে। থামাতে ড্রামটি স্পর্শ করে ধরে রাখুন, আর উপরের বার দেখাতে বা লুকাতে ফাঁকা জায়গায় ট্যাপ করুন। সহায়তা (?) মেনু থেকে বাস্তব ছবি পটভূমি হিসেবে যোগ করতে পারেন (ড্র্যাগ-অ্যান্ড-ড্রপ বা পেস্টও করা যায়) এবং ফ্রেমিং ও ঝাপসা ভাব টেবিলের সাথে মিলিয়ে লক করতে পারেন।",
     "audioHint": "ফোনে অক্ষের মৃদু গুঞ্জন ও প্রতি পাকের সূক্ষ্ম ঘণ্টাধ্বনি শুনতে সাইলেন্ট মোড বন্ধ রাখুন। কীবোর্ড: Space / 1–3 ঘোরান, R স্থির, M শব্দ।",
     "shareText": "প্রার্থনা চক্র — খোদাই করা প্রাচীন পিতলের চক্র ঘুরিয়ে কেন্দ্রাতিগ তামার দুল ও প্রশান্ত ব্রোঞ্জ ধ্বনি অনুভব করুন।"
   },
@@ -845,7 +845,7 @@ const messages = {
     "fullscreenEnter": "Layar penuh",
     "fullscreenExit": "Keluar layar penuh",
     "guideTitle": "Cara berinteraksi",
-    "guideBody": "Geser silinder kuningan berukir untuk memutarnya; jentikkan berulang kali untuk menambah momentum dan melihat bandul tembaga mengayun keluar oleh gaya sentrifugal. Tahan silinder untuk menghentikannya perlahan, atau ketuk area kosong untuk menampilkan atau menyembunyikan bilah atas.",
+    "guideBody": "Geser silinder kuningan berukir untuk memutarnya; jentikkan berulang kali untuk menambah momentum dan melihat bandul tembaga mengayun keluar oleh gaya sentrifugal. Tahan silinder untuk menghentikannya perlahan, atau ketuk area kosong untuk menampilkan atau menyembunyikan bilah atas. Di menu Bantuan (?), Anda juga dapat mengimpor foto asli sebagai latar (atau seret dan tempel gambar), lalu mengatur komposisi serta efek buram agar menyatu dengan meja sebelum menguncinya.",
     "audioHint": "Di ponsel atau tablet, matikan mode senyap agar dengung poros dan denting lembut tiap putaran terdengar. Tombol: Spasi / 1–3 putar, R berhenti, M suara.",
     "shareText": "Roda Doa — putar silinder kuningan antik berukir dengan bandul sentrifugal tembaga dan denting perunggu yang menenangkan."
   },
@@ -898,7 +898,7 @@ const messages = {
     "fullscreenEnter": "Toàn màn hình",
     "fullscreenExit": "Thoát toàn màn hình",
     "guideTitle": "Cách tương tác",
-    "guideBody": "Vuốt ngang thân trụ đồng chạm nổi để xoay; gẩy liên tiếp để tích quán tính bánh đà và ngắm quả nặng bằng đồng bay ngang theo lực ly tâm. Chạm giữ thân trụ để dừng êm, hoặc chạm vùng trống để hiện hay ẩn thanh trên.",
+    "guideBody": "Vuốt ngang thân trụ đồng chạm nổi để xoay; gẩy liên tiếp để tích quán tính bánh đà và ngắm quả nặng bằng đồng bay ngang theo lực ly tâm. Chạm giữ thân trụ để dừng êm, hoặc chạm vùng trống để hiện hay ẩn thanh trên. Trong mục Hướng dẫn (?), bạn cũng có thể nhập ảnh thật làm nền (hỗ trợ kéo thả hoặc dán ảnh), căn chỉnh bố cục và độ mờ hậu cảnh khớp với mặt bàn rồi khóa lại.",
     "audioHint": "Trên điện thoại, hãy tắt chế độ im lặng để nghe tiếng trục đồng êm dịu và tiếng chuông mảnh mỗi vòng quay. Phím: Space / 1–3 xoay, R dừng, M âm thanh.",
     "shareText": "Kinh luân — xoay trụ đồng cổ chạm nổi với quả nặng ly tâm và tiếng chuông đồng thanh tịnh."
   },
@@ -951,7 +951,7 @@ const messages = {
     "fullscreenEnter": "เต็มหน้าจอ",
     "fullscreenExit": "ออกจากเต็มหน้าจอ",
     "guideTitle": "วิธีสัมผัส",
-    "guideBody": "ปัดบนกระบอกทองเหลืองดุนลายเพื่อให้หมุน ปัดซ้ำเพื่อเพิ่มแรงเฉื่อยและชมตุ้มทองแดงเหวี่ยงออกด้านข้างด้วยแรงหนีศูนย์กลาง แตะค้างที่กระบอกเพื่อชะลอจนหยุด หรือแตะพื้นที่ว่างเพื่อแสดงหรือซ่อนแถบด้านบน",
+    "guideBody": "ปัดบนกระบอกทองเหลืองดุนลายเพื่อให้หมุน ปัดซ้ำเพื่อเพิ่มแรงเฉื่อยและชมตุ้มทองแดงเหวี่ยงออกด้านข้างด้วยแรงหนีศูนย์กลาง แตะค้างที่กระบอกเพื่อชะลอจนหยุด หรือแตะพื้นที่ว่างเพื่อแสดงหรือซ่อนแถบด้านบน นอกจากนี้ยังนำเข้ารูปถ่ายจริงเป็นพื้นหลังได้ในเมนูวิธีใช้ (?) (รองรับการลากวางและวางรูปภาพ) พร้อมปรับองค์ประกอบและระยะชัดลึกให้เข้ากับโต๊ะแล้วล็อกตำแหน่งได้",
     "audioHint": "บนมือถือหรือแท็บเล็ต โปรดปิดโหมดเงียบเพื่อฟังเสียงแกนหมุนและเสียงกระดิ่งแผ่วเบาในแต่ละรอบ ปุ่มลัด: Space / 1–3 หมุน, R หยุดนิ่ง, M เสียง",
     "shareText": "กงล้อมนตรา — หมุนกระบอกทองเหลืองดุนลายโบราณพร้อมตุ้มทองแดงแรงหนีศูนย์กลางและเสียงสำริดอันสงบ"
   }

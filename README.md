@@ -4,7 +4,8 @@ A tactile, full-screen antique repoussé brass and rosewood tabletop prayer whee
 
 - **Zero clutter**: No RPM gauges, lap counters, or parameter sliders on the stage. The top bar gently fades away while you spin; tap empty background space (or press `Tab`, `Esc`, or `?`) anytime to bring it back.
 - **Desktop shortcuts**: Press `Space`, `Enter`, or `1`–`3` to spin clockwise, use the mouse wheel or two-finger trackpad swipe to spin freely, press `R` to rest the wheel, `M` to toggle bronze resonance audio, `?` for Help, and `Ctrl+S` / `⌘S` to download the standalone offline HTML file.
-- **100% offline & private**: Zero external runtime CDNs, images, or audio files. Only your language and sound preferences are stored locally in `localStorage`.
+- **Real photo backdrop & framing (`v002`)**: Import your own desk or tea-table photo in Help (or drag-and-drop / paste an image) so the repoussé brass relief reflects your room’s light and the rosewood Sumeru plinth casts a seamless contact shadow onto your desk; align position, scale, and depth blur, then lock framing for zero-accidental-drag spinning.
+- **100% offline & private**: Zero external runtime CDNs, images, or audio files. Language, sound, and optional local backdrop photo preferences stay exclusively on your device (`localStorage` / `IndexedDB`).
 
 ## Page views
 

@@ -200,6 +200,18 @@
     if (!inside) dialog.close();
   });
 
+  // --- Real Photo Optical Backdrop & Framing Lock (v002) ---
+  const backdrop = typeof createRealBackdrop === 'function' ? createRealBackdrop({
+    slug: 'prayer-wheel',
+    mode: 'webgl',
+    dialog,
+    stageEl: stage,
+    showToast,
+    onChange: () => requestFrame(),
+    onEnterFraming: () => hideChrome(),
+    onExitFraming: () => scheduleChromeHide(2600)
+  }) : null;
+
   // --- Procedural Web Audio: Warm Brass-Spindle Hum & Per-Revolution Micro-Bell Chime (R192 / R194) ---
   let audioCtx = null;
   let audioUnlocked = false;
@@ -646,7 +658,7 @@
     calmWheel(true);
   };
 
-  globalThis.webAppCanReload = () => activePointers.size === 0;
+  globalThis.webAppCanReload = () => activePointers.size === 0 && !(backdrop && backdrop.isFraming());
 
   // --- Camera Setup (Studio 88mm Medium-Telephoto Elevated Product Perspective) ---
   let viewWidth = window.innerWidth || 1280;
@@ -729,25 +741,28 @@
 
   function hitTestsDrum(clientX, clientY, pointerType) {
     const rect = stage.getBoundingClientRect();
-    const px = clientX - rect.left;
-    const py = clientY - rect.top;
+    const [ox, oy] = backdrop ? backdrop.toObjectClient(clientX, clientY, rect) : [clientX, clientY];
+    const px = ox - rect.left;
+    const py = oy - rect.top;
+    const poseScale = (backdrop && backdrop.isActive()) ? Math.max(0.25, backdrop.getPose().objScale || 1) : 1;
     const [cx, topY, scaleTop] = worldToScreen(0, 0.88, 0.15);
     const [, botY, scaleBot] = worldToScreen(0, -0.50, 0.15);
     const [bayLeftX] = worldToScreen(-0.92, 0.18, 0.0);
     const [bayRightX] = worldToScreen(0.92, 0.18, 0.0);
     const scale = (scaleTop + scaleBot) * 0.5;
-    const pad = pointerType === 'touch' ? 28 : 16;
-    const halfW = Math.max(48, R_DRUM * scale * 1.24 + pad);
+    const pad = (pointerType === 'touch' ? 28 : 16) / poseScale;
+    const halfW = Math.max(48 / poseScale, R_DRUM * scale * 1.24 + pad);
     const minY = Math.min(topY, botY) - pad * 0.7;
     const maxY = Math.max(topY, botY) + pad * 0.7;
-    const inBayY = py >= minY - 24 && py <= maxY + 24;
+    const inBayY = py >= minY - 24 / poseScale && py <= maxY + 24 / poseScale;
     const bayMinX = Math.min(bayLeftX, bayRightX) - pad;
     const bayMaxX = Math.max(bayLeftX, bayRightX) + pad;
     return {
       hit: Math.abs(px - cx) <= halfW && py >= minY && py <= maxY,
       inFrameBay: inBayY && px >= bayMinX && px <= bayMaxX,
+      px,
       cx,
-      drumRadiusPx: Math.max(36, R_DRUM * scale)
+      drumRadiusPx: Math.max(36, R_DRUM * scale * poseScale)
     };
   }
 
@@ -805,7 +820,7 @@
     if (!drag.isDrum && drumHeldBy === -1 && Math.abs(dxTotal) > 14 && Math.abs(dxTotal) > Math.abs(dyTotal) * 1.25) {
       const checkNow = hitTestsDrum(event.clientX, event.clientY, event.pointerType);
       const checkStart = hitTestsDrum(drag.startX, drag.startY, event.pointerType);
-      const crossesCenter = (drag.startX - checkNow.cx) * (event.clientX - checkNow.cx) <= 0;
+      const crossesCenter = (checkStart.px - checkNow.cx) * (checkNow.px - checkNow.cx) <= 0;
       if (checkNow.hit || checkNow.inFrameBay || checkStart.inFrameBay || (crossesCenter && checkNow.inFrameBay)) {
         try { stage.setPointerCapture(event.pointerId); } catch {}
         drumHeldBy = event.pointerId;
@@ -961,6 +976,15 @@
   uniform vec3 uMidCordPos;
   uniform vec3 uBeadPos;
   uniform vec3 uCordDir;
+  uniform int uHasBg;
+  uniform sampler2D uBgSharp;
+  uniform sampler2D uBgBlur;
+  uniform float uBgBlurAmt;
+  uniform vec4 uBgUv;
+  uniform vec4 uObjTrans;
+  uniform vec3 uEnvAvg;
+  uniform vec3 uEnvTop;
+  uniform vec3 uEnvBot;
 
   out vec4 fragColor;
 
@@ -1499,31 +1523,46 @@
     return r;
   }
 
+  float sdCentralSmooth(vec3 p) {
+    if (p.y < -0.786) return -0.786 - p.y + max(0.0, length(p.xz) - 0.20);
+    if (p.y > 1.354) return p.y - 1.354 + max(0.0, length(p.xz) - 0.008);
+    bool rot, fg;
+    float baseR = evalCentralBaseRadius(p.y, rot, fg);
+    float lip = (p.y >= -0.35 && p.y <= 0.65) ? 0.68 : 0.36;
+    return (length(p.xz) - baseR) * lip;
+  }
+
   float sdCentralAssembly(vec3 p) {
     if (p.y < -0.786) return -0.786 - p.y + max(0.0, length(p.xz) - 0.20);
     if (p.y > 1.354) return p.y - 1.354 + max(0.0, length(p.xz) - 0.008);
     bool rot, fg;
     float baseR = evalCentralBaseRadius(p.y, rot, fg);
     float rad = length(p.xz);
-    float disp = 0.0;
-    if (rot && rad < baseR + 0.032) {
-      float th = atan(-p.x, p.z) - uWheelAngle;
-      float mm, ao;
-      int gk;
-      disp = evalRepousseMotif(th, p.y, mm, gk, ao);
-    }
-    // Use conservative Lipschitz factor (0.34 on curved dome/collars, 0.64 on vertical cylinder) -> zero overshoot & 1-eval fast!
     float lip = (p.y >= -0.35 && p.y <= 0.65) ? 0.64 : 0.34;
+    // Fast outer shell bound: repoussé relief height is strictly <= 0.0165, skip motif eval when far from shell!
+    if (!rot) return (rad - baseR) * lip;
+    if (rad > baseR + 0.020) return (rad - (baseR + 0.0168)) * lip;
+    float th = atan(-p.x, p.z) - uWheelAngle;
+    float mm, ao;
+    int gk;
+    float disp = evalRepousseMotif(th, p.y, mm, gk, ao);
     return (rad - (baseR + disp)) * lip;
   }
 
   vec3 calcCentralNormal(vec3 p) {
-    const vec2 e = vec2(0.00055, 0.0);
+    const vec2 e = vec2(0.0008, 0.0);
     return normalize(vec3(
-      sdCentralAssembly(p + e.xyy) - sdCentralAssembly(p - e.xyy),
-      sdCentralAssembly(p + e.yxy) - sdCentralAssembly(p - e.yxy),
-      sdCentralAssembly(p + e.yyx) - sdCentralAssembly(p - e.yyx)
+      sdCentralSmooth(p + e.xyy) - sdCentralSmooth(p - e.xyy),
+      sdCentralSmooth(p + e.yxy) - sdCentralSmooth(p - e.yxy),
+      sdCentralSmooth(p + e.yyx) - sdCentralSmooth(p - e.yyx)
     ));
+  }
+
+  vec3 sampleRealBg(vec2 suv, float extraBlur) {
+    vec2 iuv = clamp(suv * uBgUv.xy + uBgUv.zw, 0.001, 0.999);
+    vec3 s = textureLod(uBgSharp, iuv, 0.0).rgb;
+    vec3 b = textureLod(uBgBlur, iuv, 0.0).rgb;
+    return mix(s, b, clamp(uBgBlurAmt + extraBlur, 0.0, 1.0));
   }
 
   // --- Studio Photography Softbox HDR Environment ---
@@ -1554,14 +1593,24 @@
     return sky;
   }
 
-  // Roughness-aware studio environment sampling (blends crisp softbox reflection with warm diffuse irradiance)
+  // Roughness-aware studio + real-photo environment sampling (single texture-fetch site for instant ANGLE HLSL link!)
   vec3 sampleRoughStudioEnv(vec3 reflDir, vec3 n, float rough) {
     vec3 sharp = evalStudioEnv(reflDir);
-    vec3 broad1 = evalStudioEnv(normalize(mix(reflDir, n, 0.38)));
-    vec3 broad2 = evalStudioEnv(normalize(reflDir + vec3(0.28, 0.22, -0.18) * rough));
-    vec3 glossy = mix(sharp, (sharp * 0.4 + broad1 * 0.35 + broad2 * 0.25), smoothstep(0.08, 0.48, rough));
+    vec3 broad1 = evalStudioEnv(normalize(mix(reflDir, n, 0.42)));
+    vec3 glossy = mix(sharp, (sharp * 0.52 + broad1 * 0.48), smoothstep(0.08, 0.48, rough));
     vec3 irrad = mix(vec3(0.20, 0.18, 0.155), vec3(0.68, 0.64, 0.58), clamp(n.y * 0.5 + 0.5, 0.0, 1.0));
-    return mix(glossy, irrad, smoothstep(0.28, 0.85, rough));
+    vec3 studio = mix(glossy, irrad, smoothstep(0.28, 0.85, rough));
+    if (uHasBg == 1) {
+      float rx = dot(reflDir, uCamRight);
+      float ry = dot(reflDir, uCamUp);
+      vec2 ruv = clamp(vec2(0.5 + 0.44 * rx, 0.5 + 0.44 * ry), 0.02, 0.98);
+      vec2 envUv = clamp(ruv * uBgUv.xy + uBgUv.zw, 0.002, 0.998);
+      vec3 photoSrgb = mix(textureLod(uBgSharp, envUv, 0.0).rgb, textureLod(uBgBlur, envUv, 0.0).rgb, clamp(0.45 + rough * 0.9, 0.45, 0.98));
+      vec3 photoLin = pow(max(photoSrgb, vec3(0.0)), vec3(2.2)) * 1.42;
+      vec3 envTint = mix(vec3(1.0), clamp(uEnvAvg * 1.75 + uEnvTop * 0.12 + uEnvBot * 0.08, 0.64, 1.46), 0.30);
+      return photoLin * envTint * (1.0 - rough * 0.32) + studio * 0.46;
+    }
+    return studio;
   }
 
   // Aged Purple-Walnut Rosewood (紫檀／老紅木) 3D Procedural Grain (longitudinal along timber axis!)
@@ -1649,7 +1698,8 @@
 
     // Oxidized dark antique bronze/niello patina inside recessed cavities
     float diffKey = max(0.0, dot(n, keyL)) * 0.75 + 0.35 * clamp(n.y * 0.5 + 0.5, 0.0, 1.0);
-    vec3 patinaLit = patinaCol * diffKey * 1.9 + vec3(0.22, 0.19, 0.15) * pow(max(0.0, dot(n, hKey)), 12.0) * 0.12;
+    vec3 roomTint = uHasBg == 1 ? mix(vec3(1.0), clamp(uEnvAvg * 1.55, 0.74, 1.30), 0.24) : vec3(1.0);
+    vec3 patinaLit = patinaCol * diffKey * 1.9 * roomTint + vec3(0.22, 0.19, 0.15) * pow(max(0.0, dot(n, hKey)), 12.0) * 0.12;
 
     return mix(patinaLit, metalLit, wear) * cavAO;
   }
@@ -1691,7 +1741,9 @@
   }
 
   void main() {
-    vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
+    float objScale = max(0.25, uObjTrans.z);
+    vec2 objFrag = (gl_FragCoord.xy - (vec2(0.5) + uObjTrans.xy) * uRes) / objScale + 0.5 * uRes;
+    vec2 uv = (objFrag - 0.5 * uRes) / uRes.y;
     vec3 rd = normalize(uCamFwd + (uv.x * 2.0 * uTanHalfFov) * uCamRight + (uv.y * 2.0 * uTanHalfFov) * uCamUp);
     vec3 ro = uCamPos;
 
@@ -1700,123 +1752,133 @@
     vec3 bestN = vec3(0.0, 1.0, 0.0);
     float bestAux = 0.0;
 
-    // 1. Central Prayer Wheel Drum, Spindle, Bearings, Lotus Dome & Finial (analytical cylinder bound!)
-    vec2 tc = rayFiniteCylinder(ro, rd, 0.478, -0.788, 1.356);
-    if (tc.x < tc.y && tc.x < bestT) {
-      float t = max(0.001, tc.x);
-      for (int s = 0; s < 48; s++) {
-        if (t > tc.y || t >= bestT) break;
-        vec3 p = ro + rd * t;
-        float d = sdCentralAssembly(p);
-        if (d < 0.00045) {
-          t += d;
-          bestT = t;
-          bestMat = MAT_DRUM;
-          bestN = calcCentralNormal(ro + rd * t);
-          break;
-        }
-        t += d;
-      }
-    }
-
-    // 2. Stepped Rosewood Plinth & Felt Feet
-    vec2 tp = rayAABB(ro, rd, vec3(-1.07, -1.065, -0.55), vec3(1.07, -0.76, 0.55));
-    if (tp.x < tp.y && tp.x < bestT) {
-      float t = max(0.001, tp.x);
-      int subM = MAT_WOOD;
-      for (int s = 0; s < 32; s++) {
-        if (t > tp.y || t >= bestT) break;
-        vec3 p = ro + rd * t;
-        float d = sdPlinth(p, subM);
-        if (d < 0.0005) {
-          bestT = t;
-          bestMat = subM;
-          bestN = calcPlinthNormal(p);
-          break;
-        }
-        t += d;
-      }
-    }
-
-    // 3. Left & Right Upright Rosewood Pillars + Brass Ferrules (two independent tight AABBs -> zero grazing starvation!)
-    for (int side = 0; side < 2; side++) {
-      float sx = (side == 0) ? -0.90 : 0.90;
-      vec2 tl = rayAABB(ro, rd, vec3(sx - 0.10, -0.79, -0.10), vec3(sx + 0.10, 1.05, 0.10));
-      if (tl.x < tl.y && tl.x < bestT) {
-        float t = max(0.001, tl.x);
-        int subM = MAT_WOOD;
-        for (int s = 0; s < 28; s++) {
-          if (t > tl.y || t >= bestT) break;
+    // Coarse scene bounding box skips 70%+ background pixels in 1 test!
+    vec2 tScene = rayAABB(ro, rd, vec3(-1.10, -1.07, -0.80), vec3(1.10, 1.36, 0.80));
+    if (tScene.x < tScene.y) {
+      // 1. Central Prayer Wheel Drum, Spindle, Bearings, Lotus Dome & Finial (analytical cylinder bound!)
+      vec2 tc = rayFiniteCylinder(ro, rd, 0.478, -0.788, 1.356);
+      if (tc.x < tc.y && tc.x < bestT) {
+        float t = max(0.001, tc.x);
+        for (int s = 0; s < 40; s++) {
+          if (t > tc.y || t >= bestT) break;
           vec3 p = ro + rd * t;
-          float d = sdSinglePillar(p, sx, subM);
+          float d = sdCentralAssembly(p);
           if (d < 0.0005) {
+            t += d;
             bestT = t;
-            bestMat = subM;
-            bestN = calcPillarNormal(p, sx);
+            bestMat = MAT_DRUM;
             break;
           }
           t += d;
         }
-      }
-    }
-
-    // 4. Top Sculpted Rosewood Crossbeam
-    vec2 tb = rayAABB(ro, rd, vec3(-1.08, 1.00, -0.10), vec3(1.08, 1.17, 0.10));
-    if (tb.x < tb.y && tb.x < bestT) {
-      float t = max(0.001, tb.x);
-      for (int s = 0; s < 28; s++) {
-        if (t > tb.y || t >= bestT) break;
-        vec3 p = ro + rd * t;
-        float d = sdTopBeam(p);
-        if (d < 0.0005) {
-          bestT = t;
-          bestMat = MAT_WOOD;
-          bestN = calcTopBeamNormal(p);
-          break;
+        if (bestMat == MAT_DRUM) {
+          bestN = calcCentralNormal(ro + rd * bestT);
         }
-        t += d;
       }
-    }
 
-    // 5. Dynamic Centrifugal Governor System: Brass Eyelet Lug + Braided Leather Cord + Turned Red-Copper Weight!
-    float tLug = raySphere(ro, rd, uLugPos, 0.022);
-    if (tLug > 0.0 && tLug < bestT) {
-      bestT = tLug;
-      bestMat = MAT_BRASS_STATIC;
-      bestN = normalize((ro + rd * tLug) - uLugPos);
-    }
+      // 2. Stepped Rosewood Plinth & Felt Feet
+      vec2 tp = rayAABB(ro, rd, vec3(-1.07, -1.065, -0.55), vec3(1.07, -0.76, 0.55));
+      if (tp.x < tp.y && tp.x < bestT) {
+        float t = max(0.001, tp.x);
+        int subM = MAT_WOOD;
+        bool hitPlinth = false;
+        for (int s = 0; s < 28; s++) {
+          if (t > tp.y || t >= bestT) break;
+          vec3 p = ro + rd * t;
+          float d = sdPlinth(p, subM);
+          if (d < 0.00055) {
+            bestT = t;
+            bestMat = subM;
+            hitPlinth = true;
+            break;
+          }
+          t += d;
+        }
+        if (hitPlinth) bestN = calcPlinthNormal(ro + rd * bestT);
+      }
 
-    // Turned copper governor bead + neck collar
-    float tBead = raySphere(ro, rd, uBeadPos, R_BEAD);
-    if (tBead > 0.0 && tBead < bestT) {
-      bestT = tBead;
-      bestMat = MAT_COPPER_BEAD;
-      bestN = normalize((ro + rd * tBead) - uBeadPos);
-    }
-    vec3 neckCenter = uBeadPos - uCordDir * (R_BEAD * 0.92);
-    float tNeck = raySphere(ro, rd, neckCenter, 0.021);
-    if (tNeck > 0.0 && tNeck < bestT) {
-      bestT = tNeck;
-      bestMat = MAT_BRASS_STATIC;
-      bestN = normalize((ro + rd * tNeck) - neckCenter);
-    }
+      // 3. Left & Right Upright Rosewood Pillars + Brass Ferrules (two independent tight AABBs -> zero grazing starvation!)
+      for (int side = 0; side < 2; side++) {
+        float sx = (side == 0) ? -0.90 : 0.90;
+        vec2 tl = rayAABB(ro, rd, vec3(sx - 0.10, -0.79, -0.10), vec3(sx + 0.10, 1.05, 0.10));
+        if (tl.x < tl.y && tl.x < bestT) {
+          float t = max(0.001, tl.x);
+          int subM = MAT_WOOD;
+          bool hitPil = false;
+          for (int s = 0; s < 24; s++) {
+            if (t > tl.y || t >= bestT) break;
+            vec3 p = ro + rd * t;
+            float d = sdSinglePillar(p, sx, subM);
+            if (d < 0.00055) {
+              bestT = t;
+              bestMat = subM;
+              hitPil = true;
+              break;
+            }
+            t += d;
+          }
+          if (hitPil) bestN = calcPillarNormal(ro + rd * bestT, sx);
+        }
+      }
 
-    // Two-segment catenary braided dark leather/bronze cord
-    vec3 capN;
-    float capAx;
-    float tCord1 = rayCapsule(ro, rd, uLugPos, uMidCordPos, 0.0092, capN, capAx);
-    if (tCord1 > 0.0 && tCord1 < bestT) {
-      bestT = tCord1;
-      bestMat = MAT_CORD;
-      bestN = capN;
-      bestAux = capAx * 0.5;
-    }
-    float tCord2 = rayCapsule(ro, rd, uMidCordPos, neckCenter, 0.0092, capN, capAx);
-    if (tCord2 > 0.0 && tCord2 < bestT) {
-      bestT = tCord2;
-      bestMat = MAT_CORD;
-      bestN = capN;
-      bestAux = 0.5 + capAx * 0.5;
+      // 4. Top Sculpted Rosewood Crossbeam
+      vec2 tb = rayAABB(ro, rd, vec3(-1.08, 1.00, -0.10), vec3(1.08, 1.17, 0.10));
+      if (tb.x < tb.y && tb.x < bestT) {
+        float t = max(0.001, tb.x);
+        bool hitBeam = false;
+        for (int s = 0; s < 24; s++) {
+          if (t > tb.y || t >= bestT) break;
+          vec3 p = ro + rd * t;
+          float d = sdTopBeam(p);
+          if (d < 0.00055) {
+            bestT = t;
+            bestMat = MAT_WOOD;
+            hitBeam = true;
+            break;
+          }
+          t += d;
+        }
+        if (hitBeam) bestN = calcTopBeamNormal(ro + rd * bestT);
+      }
+
+      // 5. Dynamic Centrifugal Governor System: Brass Eyelet Lug + Braided Leather Cord + Turned Red-Copper Weight!
+      float tLug = raySphere(ro, rd, uLugPos, 0.022);
+      if (tLug > 0.0 && tLug < bestT) {
+        bestT = tLug;
+        bestMat = MAT_BRASS_STATIC;
+        bestN = normalize((ro + rd * tLug) - uLugPos);
+      }
+
+      float tBead = raySphere(ro, rd, uBeadPos, R_BEAD);
+      if (tBead > 0.0 && tBead < bestT) {
+        bestT = tBead;
+        bestMat = MAT_COPPER_BEAD;
+        bestN = normalize((ro + rd * tBead) - uBeadPos);
+      }
+      vec3 neckCenter = uBeadPos - uCordDir * (R_BEAD * 0.92);
+      float tNeck = raySphere(ro, rd, neckCenter, 0.021);
+      if (tNeck > 0.0 && tNeck < bestT) {
+        bestT = tNeck;
+        bestMat = MAT_BRASS_STATIC;
+        bestN = normalize((ro + rd * tNeck) - neckCenter);
+      }
+
+      vec3 capN;
+      float capAx;
+      float tCord1 = rayCapsule(ro, rd, uLugPos, uMidCordPos, 0.0092, capN, capAx);
+      if (tCord1 > 0.0 && tCord1 < bestT) {
+        bestT = tCord1;
+        bestMat = MAT_CORD;
+        bestN = capN;
+        bestAux = capAx * 0.5;
+      }
+      float tCord2 = rayCapsule(ro, rd, uMidCordPos, neckCenter, 0.0092, capN, capAx);
+      if (tCord2 > 0.0 && tCord2 < bestT) {
+        bestT = tCord2;
+        bestMat = MAT_CORD;
+        bestN = capN;
+        bestAux = 0.5 + capAx * 0.5;
+      }
     }
 
     // 6. Seamless Warm Studio Desk Plane
@@ -1836,8 +1898,21 @@
     vec3 sweepCol = mix(vec3(0.61, 0.575, 0.525), vec3(0.365, 0.34, 0.31), smoothstep(0.05, 0.94, vig));
     vec3 col = sweepCol;
 
-    if (bestMat == MAT_DESK) {
-      vec3 hitP = ro + rd * bestT;
+    // Unified deferred surface parameters -> single PBR / Gem / Clearcoat evaluation (prevents HLSL branch explosion!)
+    int shadeKind = 0; // 0 = direct col, 1 = metal PBR, 2 = cabochon gem, 3 = rosewood clearcoat
+    vec3 hitP = ro + rd * bestT;
+    vec3 sN = bestN;
+    vec3 sF0 = vec3(0.84, 0.64, 0.34);
+    vec3 sPatina = vec3(0.085, 0.056, 0.034);
+    float sWear = 0.88;
+    float sRough = 0.20;
+    float sCavAO = 0.94;
+    float sMult = 1.0;
+    int sGemKind = 1;
+    vec3 woodBase = vec3(0.0);
+    float clearFres = 0.0;
+
+    if (bestMat == MAT_DESK && uHasBg == 0) {
       float occ = deskShadowAndAO(hitP);
       float grain = (hash12(floor(hitP.xz * 250.0)) - 0.5) * 0.010;
       float fade = smoothstep(1.8, 6.2, length(hitP.xz));
@@ -1846,51 +1921,50 @@
       float ndl = max(0.0, dot(bestN, normalize(vec3(-0.3, 0.8, 0.4))));
       col = vec3(0.032, 0.030, 0.028) * (0.4 + 0.8 * ndl);
     } else if (bestMat == MAT_WOOD) {
-      vec3 hitP = ro + rd * bestT;
       float rough;
       vec3 alb = evalRosewoodAlbedo(hitP, rough);
       vec3 keyL = normalize(vec3(-0.28, 0.86, 0.42));
-      // Ambient occlusion near central bearing pedestal & pillar bases
       float centerAO = mix(0.42, 1.0, smoothstep(0.14, 0.44, length(hitP.xz))) *
                        mix(0.48, 1.0, smoothstep(0.05, 0.22, length(vec2(abs(hitP.x) - 0.90, hitP.z))));
       float diff = max(0.0, dot(bestN, keyL)) * 0.85 + 0.34 * clamp(bestN.y * 0.5 + 0.5, 0.0, 1.0);
       vec3 hKey = normalize(keyL + vDir);
       float spec = pow(max(0.0, dot(bestN, hKey)), 42.0) * (1.0 - rough) * 0.40;
-      vec3 woodBase = alb * diff * centerAO * 2.15 + vec3(0.95, 0.88, 0.78) * spec * centerAO;
-
-      // Subtle hand-rubbed wax clearcoat reflection on upward-facing rosewood surfaces
+      vec3 woodRoomTint = uHasBg == 1 ? mix(vec3(1.0), clamp(uEnvAvg * 1.55, 0.74, 1.30), 0.24) : vec3(1.0);
+      woodBase = alb * diff * centerAO * 2.15 * woodRoomTint + vec3(0.95, 0.88, 0.78) * spec * centerAO;
       float ndv = max(0.0, dot(bestN, vDir));
-      float clearFres = (0.032 + 0.17 * pow(1.0 - ndv, 5.0)) * smoothstep(-0.15, 0.75, bestN.y);
-      vec3 reflEnv = sampleRoughStudioEnv(reflect(rd, bestN), bestN, 0.26);
-      col = mix(woodBase, reflEnv * 0.48, clearFres);
+      clearFres = (0.032 + 0.17 * pow(1.0 - ndv, 5.0)) * smoothstep(-0.15, 0.75, bestN.y);
+      shadeKind = 3;
     } else if (bestMat == MAT_BRASS_STATIC) {
-      vec3 hitP = ro + rd * bestT;
       float microTurn = sin(hitP.y * 280.0) * 0.5 + 0.5;
-      vec3 f0 = vec3(0.84, 0.64, 0.34);
-      vec3 pat = vec3(0.085, 0.056, 0.034);
-      float rough = mix(0.16, 0.26, microTurn * 0.45);
-      col = shadeMetalPBR(bestN, vDir, f0, pat, 0.88, rough, 0.94);
+      sF0 = vec3(0.84, 0.64, 0.34);
+      sPatina = vec3(0.085, 0.056, 0.034);
+      sWear = 0.88;
+      sRough = mix(0.16, 0.26, microTurn * 0.45);
+      sCavAO = 0.94;
+      shadeKind = 1;
     } else if (bestMat == MAT_DRUM) {
-      vec3 hitP = ro + rd * bestT;
       bool rot, finialGem;
       evalCentralBaseRadius(hitP.y, rot, finialGem);
 
       if (finialGem) {
-        col = shadeCabochonGem(hitP, bestN, vDir, 1, 0.95);
+        sGemKind = 1;
+        sCavAO = 0.95;
+        shadeKind = 2;
       } else if (!rot) {
-        // Turned central spindle, bearing pedestals & lotus finial spire
         float lathe = sin(hitP.y * 320.0) * 0.5 + 0.5;
-        vec3 f0 = vec3(0.86, 0.66, 0.35);
-        vec3 pat = vec3(0.082, 0.054, 0.032);
+        sF0 = vec3(0.86, 0.66, 0.35);
+        sPatina = vec3(0.082, 0.054, 0.032);
         float grooveWear = smoothstep(-0.5, 0.3, sin(hitP.y * 55.0));
-        col = shadeMetalPBR(bestN, vDir, f0, pat, mix(0.68, 0.94, grooveWear), mix(0.14, 0.24, lathe * 0.4), 0.92);
+        sWear = mix(0.68, 0.94, grooveWear);
+        sRough = mix(0.14, 0.24, lathe * 0.4);
+        sCavAO = 0.92;
+        shadeKind = 1;
       } else {
         float th = atan(-hitP.x, hitP.z) - uWheelAngle;
         float metalMix, cavAO;
         int gemKind;
         float h0 = evalRepousseMotif(th, hitP.y, metalMix, gemKind, cavAO);
 
-        // Fine micro-chasing normal perturbation on top of raymarched relief normal
         float dTh = 0.0014;
         float dY = 0.0006;
         float m1, ao1, m2, ao2;
@@ -1898,55 +1972,46 @@
         float hTh = evalRepousseMotif(th + dTh, hitP.y, m1, g1, ao1);
         float hY = evalRepousseMotif(th, hitP.y + dY, m2, g2, ao2);
         vec3 radDir = normalize(vec3(hitP.x, 0.0, hitP.z) + vec3(1e-6, 0.0, 0.0));
-        vec3 tanTheta = vec3(-radDir.z, 0.0, radDir.x); // direction of +thetaLocal
+        vec3 tanTheta = vec3(-radDir.z, 0.0, radDir.x);
         float du = dTh * max(0.12, length(hitP.xz));
-        vec3 fineN = normalize(bestN - ((hTh - h0) / du) * 0.45 * tanTheta - ((hY - h0) / dY) * 0.45 * vec3(0.0, 1.0, 0.0));
+        sN = normalize(bestN - ((hTh - h0) / du) * 0.88 * tanTheta - ((hY - h0) / dY) * 0.88 * vec3(0.0, 1.0, 0.0));
 
         if (gemKind != 0) {
-          col = shadeCabochonGem(hitP, fineN, vDir, gemKind, cavAO);
+          sGemKind = gemKind;
+          sCavAO = cavAO;
+          shadeKind = 2;
         } else {
-          // Hand-burnished peaks vs warm satin antique bronze ground & deep oxidized crevices!
           float wear = mix(0.24, 0.96, smoothstep(0.0024, 0.0082, h0)) * smoothstep(0.20, 0.52, cavAO);
-          // Turned end-caps below -0.362 are hand-polished antique brass
           if (hitP.y < -0.360) {
             wear = 0.84;
             cavAO = 0.88;
           }
           vec3 brassF0 = mix(vec3(0.58, 0.40, 0.20), vec3(0.88, 0.67, 0.35), smoothstep(0.25, 0.85, wear));
           vec3 silverF0 = vec3(0.83, 0.80, 0.75);
-          vec3 f0 = mix(brassF0, silverF0, metalMix);
-
-          vec3 brassPatina = vec3(0.115, 0.075, 0.044);
-          vec3 silverPatina = vec3(0.068, 0.065, 0.062);
-          vec3 patinaCol = mix(brassPatina, silverPatina, metalMix);
-
-          float rough = mix(0.54, 0.135, smoothstep(0.15, 0.92, wear));
-          col = shadeMetalPBR(fineN, vDir, f0, patinaCol, wear, rough, cavAO);
-
-          // Soft proximity shadow from the hanging/swinging copper bead & cord onto the drum flank!
+          sF0 = mix(brassF0, silverF0, metalMix);
+          sPatina = mix(vec3(0.115, 0.075, 0.044), vec3(0.068, 0.065, 0.062), metalMix);
+          sWear = wear;
+          sRough = mix(0.54, 0.135, smoothstep(0.15, 0.92, wear));
+          sCavAO = cavAO;
           float dToBead = length(hitP - uBeadPos);
-          float beadProxAO = mix(0.58, 1.0, smoothstep(R_BEAD * 1.05, R_BEAD * 3.1, dToBead));
-          col *= beadProxAO;
+          sMult = mix(0.58, 1.0, smoothstep(R_BEAD * 1.05, R_BEAD * 3.1, dToBead));
+          shadeKind = 1;
         }
       }
     } else if (bestMat == MAT_COPPER_BEAD) {
-      vec3 hitP = ro + rd * bestT;
       vec3 localP = hitP - uBeadPos;
-      // Local axial coordinate along the suspension cord direction
-      float axial = dot(localP, uCordDir) / R_BEAD; // [-1, 1]
-      // Two crisp lathe-turned equatorial patina grooves around the red-copper weight
+      float axial = dot(localP, uCordDir) / R_BEAD;
       float groove1 = exp(-pow((abs(axial) - 0.18) / 0.065, 2.0));
       float groove2 = exp(-pow(axial / 0.045, 2.0));
       float groove = clamp(max(groove1 * 0.75, groove2), 0.0, 1.0);
-      vec3 nPert = normalize(bestN + uCordDir * (axial * groove * 0.38));
-
-      vec3 copperF0 = vec3(0.90, 0.52, 0.35);
-      vec3 copperPatina = vec3(0.095, 0.045, 0.030);
-      float wear = 1.0 - groove * 0.85;
-      float rough = mix(0.14, 0.60, groove);
-      col = shadeMetalPBR(nPert, vDir, copperF0, copperPatina, wear, rough, mix(0.96, 0.38, groove));
+      sN = normalize(bestN + uCordDir * (axial * groove * 0.38));
+      sF0 = vec3(0.90, 0.52, 0.35);
+      sPatina = vec3(0.095, 0.045, 0.030);
+      sWear = 1.0 - groove * 0.85;
+      sRough = mix(0.14, 0.60, groove);
+      sCavAO = mix(0.96, 0.38, groove);
+      shadeKind = 1;
     } else if (bestMat == MAT_CORD) {
-      // Braided dark oiled leather & bronze twist cord
       float twist = 0.5 + 0.5 * sin(bestAux * 95.0 + atan(bestN.z, bestN.x) * 3.0);
       vec3 keyL = normalize(vec3(-0.34, 0.78, 0.52));
       float diff = max(0.0, dot(bestN, keyL)) * 0.8 + 0.35;
@@ -1956,17 +2021,45 @@
       col = cordBase * diff * 1.8 + vec3(0.85, 0.72, 0.55) * sheen;
     }
 
-    // ACES Filmic Tone Mapping + sRGB Gamma + Sub-LSB Dither
-    col = acesTonemap(col * 1.05);
-    col = pow(col, vec3(1.0 / 2.2));
+    if (shadeKind == 1) {
+      col = shadeMetalPBR(sN, vDir, sF0, sPatina, sWear, sRough, sCavAO) * sMult;
+    } else if (shadeKind == 2) {
+      col = shadeCabochonGem(hitP, sN, vDir, sGemKind, sCavAO);
+    } else if (shadeKind == 3) {
+      vec3 reflEnv = sampleRoughStudioEnv(reflect(rd, sN), sN, 0.26);
+      col = mix(woodBase, reflEnv * 0.48, clearFres);
+    }
+
+    vec3 finalSrgb;
+    if (uHasBg == 1) {
+      // Bypass ACES tonemapping + gamma on real background photo so imported colors stay 100% faithful!
+      vec2 screenUV = gl_FragCoord.xy / uRes;
+      if (bestMat == MAT_SKY) {
+        finalSrgb = sampleRealBg(screenUV, 0.0);
+      } else if (bestMat == MAT_DESK) {
+        vec3 realBg = sampleRealBg(screenUV, 0.0);
+        vec3 hitP = ro + rd * bestT;
+        float occ = deskShadowAndAO(hitP);
+        float fade = smoothstep(1.8, 5.4, length(hitP.xz));
+        occ = mix(occ, 1.0, fade);
+        finalSrgb = realBg * mix(1.0, occ, 0.92);
+      } else {
+        finalSrgb = pow(acesTonemap(col * 1.05), vec3(1.0 / 2.2));
+      }
+    } else {
+      // ACES Filmic Tone Mapping + sRGB Gamma + Sub-LSB Dither
+      col = acesTonemap(col * 1.05);
+      finalSrgb = pow(col, vec3(1.0 / 2.2));
+    }
     float dither = (hash12(gl_FragCoord.xy) - 0.5) / 255.0;
-    fragColor = vec4(clamp(col + dither, 0.0, 1.0), 1.0);
+    fragColor = vec4(clamp(finalSrgb + dither, 0.0, 1.0), 1.0);
   }`;
 
   let gl = null;
   let glProg = null;
   let glVao = null;
   let glUniforms = null;
+  let glIsSoftware = false;
   let ctx2d = null;
 
   function compileShader(context, type, src) {
@@ -1995,6 +2088,13 @@
     }
 
     if (gl) {
+      try {
+        const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+        const rendererStr = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '') : '';
+        glIsSoftware = /SwiftShader|Software|llvmpipe|Basic Render/i.test(rendererStr);
+      } catch {
+        glIsSoftware = false;
+      }
       const vs = compileShader(gl, gl.VERTEX_SHADER, VERT_SRC);
       const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAG_SRC);
       if (vs && fs) {
@@ -2018,7 +2118,16 @@
             uLugPos: gl.getUniformLocation(prog, 'uLugPos'),
             uMidCordPos: gl.getUniformLocation(prog, 'uMidCordPos'),
             uBeadPos: gl.getUniformLocation(prog, 'uBeadPos'),
-            uCordDir: gl.getUniformLocation(prog, 'uCordDir')
+            uCordDir: gl.getUniformLocation(prog, 'uCordDir'),
+            uHasBg: gl.getUniformLocation(prog, 'uHasBg'),
+            uBgSharp: gl.getUniformLocation(prog, 'uBgSharp'),
+            uBgBlur: gl.getUniformLocation(prog, 'uBgBlur'),
+            uBgBlurAmt: gl.getUniformLocation(prog, 'uBgBlurAmt'),
+            uBgUv: gl.getUniformLocation(prog, 'uBgUv'),
+            uObjTrans: gl.getUniformLocation(prog, 'uObjTrans'),
+            uEnvAvg: gl.getUniformLocation(prog, 'uEnvAvg'),
+            uEnvTop: gl.getUniformLocation(prog, 'uEnvTop'),
+            uEnvBot: gl.getUniformLocation(prog, 'uEnvBot')
           };
           return;
         }
@@ -2045,9 +2154,9 @@
   function resizeStage() {
     viewWidth = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 1280);
     viewHeight = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 800);
-    const rawDpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rawDpr = Math.min(window.devicePixelRatio || 1, glIsSoftware ? 1 : 2);
     // Guard total pixel area strictly <= 8.0 MP (R186)
-    const maxScale = Math.sqrt(8_000_000 / (viewWidth * viewHeight));
+    const maxScale = Math.sqrt((glIsSoftware ? 1_100_000 : 8_000_000) / (viewWidth * viewHeight));
     pixelRatio = Math.min(rawDpr, maxScale);
     const pw = Math.max(1, Math.round(viewWidth * pixelRatio));
     const ph = Math.max(1, Math.round(viewHeight * pixelRatio));
@@ -2074,6 +2183,22 @@
     gl.uniform3fv(glUniforms.uMidCordPos, gov.mid);
     gl.uniform3fv(glUniforms.uBeadPos, gov.bead);
     gl.uniform3fv(glUniforms.uCordDir, gov.dir);
+    if (backdrop) {
+      backdrop.bindWebGLTextures(gl, 0, 1);
+      const bu = backdrop.getWebGLUniforms(viewWidth, viewHeight);
+      gl.uniform1i(glUniforms.uHasBg, bu.active);
+      gl.uniform1i(glUniforms.uBgSharp, 0);
+      gl.uniform1i(glUniforms.uBgBlur, 1);
+      gl.uniform1f(glUniforms.uBgBlurAmt, bu.blur);
+      gl.uniform4fv(glUniforms.uBgUv, bu.uvTrans);
+      gl.uniform4fv(glUniforms.uObjTrans, bu.objTrans);
+      gl.uniform3fv(glUniforms.uEnvAvg, bu.envAvg);
+      gl.uniform3fv(glUniforms.uEnvTop, bu.envTop);
+      gl.uniform3fv(glUniforms.uEnvBot, bu.envBot);
+    } else {
+      gl.uniform1i(glUniforms.uHasBg, 0);
+      gl.uniform4f(glUniforms.uObjTrans, 0, 0, 1, 0);
+    }
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
@@ -2082,14 +2207,22 @@
     ctx2d.save();
     ctx2d.scale(pixelRatio, pixelRatio);
 
-    const bgGrad = ctx2d.createRadialGradient(
-      viewWidth * 0.48, viewHeight * 0.45, viewHeight * 0.06,
-      viewWidth * 0.5, viewHeight * 0.5, Math.max(viewWidth, viewHeight) * 0.76
-    );
-    bgGrad.addColorStop(0, '#dbd4c8');
-    bgGrad.addColorStop(1, '#a59d91');
-    ctx2d.fillStyle = bgGrad;
-    ctx2d.fillRect(0, 0, viewWidth, viewHeight);
+    const hasRealBg = Boolean(backdrop && backdrop.draw2DBackground(ctx2d, viewWidth, viewHeight, false));
+    if (!hasRealBg) {
+      const bgGrad = ctx2d.createRadialGradient(
+        viewWidth * 0.48, viewHeight * 0.45, viewHeight * 0.06,
+        viewWidth * 0.5, viewHeight * 0.5, Math.max(viewWidth, viewHeight) * 0.76
+      );
+      bgGrad.addColorStop(0, '#dbd4c8');
+      bgGrad.addColorStop(1, '#a59d91');
+      ctx2d.fillStyle = bgGrad;
+      ctx2d.fillRect(0, 0, viewWidth, viewHeight);
+    } else {
+      const pose = backdrop.getPose();
+      ctx2d.translate(viewWidth * (0.5 + pose.objX), viewHeight * (0.5 + pose.objY));
+      ctx2d.scale(pose.objScale, pose.objScale);
+      ctx2d.translate(-viewWidth * 0.5, -viewHeight * 0.5);
+    }
 
     const gov = governorPositions();
     const beadBehind = gov.bead[2] < -0.05;
