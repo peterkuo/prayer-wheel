@@ -82,18 +82,18 @@ html, body {
   gap: 10px;
   pointer-events: none;
   opacity: 1;
-  transition: opacity .36s ease;
+  visibility: visible;
+  transition: opacity .36s ease, visibility 0s linear 0s;
 }
 #chrome.is-immersive {
   opacity: 0;
-  pointer-events: none;
-}
-#chrome.is-immersive * {
-  pointer-events: none !important;
+  visibility: hidden;
+  transition: opacity .36s ease, visibility 0s linear .36s;
 }
 #chrome:focus-within {
   opacity: 1;
-  pointer-events: auto;
+  visibility: visible;
+  transition: opacity .36s ease, visibility 0s linear 0s;
 }
 #chrome:focus-within #appTitle,
 #chrome:focus-within .meta-line,
@@ -459,6 +459,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
     scroll-behavior: auto !important;
   }
 }

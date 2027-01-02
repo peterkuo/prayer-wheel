@@ -56,3 +56,6 @@
 ## 📥 第四層：近期討論收件區（待壓縮）
 
 （已於 `v001` 首版整理併入第一～三層）
+
+### 沉浸頂列（`#chrome.is-immersive`）淡出可點性與隱藏不攔截守則（2027-01-02 · `R343` / `R344` / `R346`）
+- **根因與標準解法**：移除 `#chrome.is-immersive * { pointer-events: none !important; }`，統一以 `opacity: 0; visibility: hidden; transition: opacity .36s ease, visibility 0s linear .36s` 控制淡出，確保 `0..360ms` 可見期間 `#help` 一次點擊即開、`360ms` 隱藏後零攔截畫布；`@media (prefers-reduced-motion: reduce)` 補齊 `transition-delay: 0ms !important;`；`#help` 於 `pointerdown` 立即取消淡出計時，`wakeChrome()` 設 `140ms` 畫布點按喚醒幽靈觸控 `click` 保護窗；`tools/smoke.mjs` 內建 HTTP／離線 × 桌機滑鼠／手機觸控 ＋ `#testObstruction` 真實遮擋必敗反例四象限回歸測試。
